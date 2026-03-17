@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Health Case Review</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --red: #C0392B; --red-light: #FDECEA;
+    --amber: #E67E22; --amber-light: #FEF5E7;
+    --green: #27AE60; --green-light: #EAFAF1;
+    --blue: #2563EB; --blue-light: #EFF6FF;
+    --border: #E5E7EB; --surface: #F9FAFB;
+    --text: #111827; --muted: #6B7280; --card: #FFFFFF;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--text); min-height: 100vh; padding: 0; }
+
+  .top-bar {
+    background: #111827; color: white; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .top-bar-label { font-size: 11px; font-family: 'DM Mono', monospace; letter-spacing: 0.08em; color: #9CA3AF; text-transform: uppercase; }
+  .top-bar-title { font-size: 13px; font-weight: 500; color: white; }
+
+  .risk-selector { display: flex; align-items: center; gap: 5px; }
+  .risk-selector-label { font-size: 10px; color: #6B7280; font-family: 'DM Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; margin-right: 3px; }
+  .risk-btn {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 5px 10px; border-radius: 100px; border: 1.5px solid rgba(255,255,255,0.18);
+    background: transparent; color: rgba(255,255,255,0.4); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .risk-btn:hover { color: rgba(255,255,255,0.75); border-color: rgba(255,255,255,0.35); }
+  .risk-btn.active-medium { background: var(--amber); border-color: var(--amber); color: white; }
+  .risk-btn.active-high   { background: var(--red);   border-color: var(--red);   color: white; }
+  .risk-btn.active-extreme{ background: #7C1D1D;      border-color: #7C1D1D;      color: white; }
+
+  .page { max-width: 640px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  .hero {
+    background: #111827; color: white; padding: 28px 24px 24px;
+    border-radius: 16px; margin-bottom: 20px; position: relative; overflow: hidden;
+    transition: background 0.3s ease;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 180px; height: 180px; background: rgba(255,255,255,0.03); border-radius: 50%;
+  }
+  .hero-week { font-size: 11px; font-family: 'DM Mono', monospace; color: #6B7280; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+  .hero-title { font-size: 22px; font-weight: 600; color: white; margin-bottom: 4px; line-height: 1.3; }
+  .hero-sub { font-size: 14px; color: #9CA3AF; margin-bottom: 20px; }
+  .hero-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-meta-item { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 10px 12px; }
+  .hero-meta-label { font-size: 11px; color: #9CA3AF; margin-bottom: 2px; }
+  .hero-meta-value { font-size: 14px; font-weight: 500; color: white; }
+  .hero-risk-tag {
+    display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.07em;
+    text-transform: uppercase; padding: 4px 12px; border-radius: 100px;
+    background: rgba(255,255,255,0.12); color: white; margin-bottom: 10px;
+    transition: background 0.2s;
+  }
+
+  .signals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+  .signal { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 14px 10px; text-align: center; }
+  .signal-num { font-size: 28px; font-weight: 600; line-height: 1; margin-bottom: 4px; }
+  .signal-num.red { color: var(--red); }
+  .signal-num.amber { color: var(--amber); }
+  .signal-label { font-size: 11px; color: var(--muted); line-height: 1.3; }
+
+  .summary-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 20px; }
+  .card-label { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--muted); letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 10px; }
+  .summary-text { font-size: 14px; line-height: 1.7; color: var(--text); }
+
+  .feedback-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .feedback-num {
+    width: 28px; height: 28px; background: #111827; color: white;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; flex-shrink: 0;
+  }
+  .feedback-title { font-size: 15px; font-weight: 500; line-height: 1.4; }
+  .feedback-sub { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+
+  .question-card { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 12px; }
+
+  .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .option {
+    padding: 9px 16px; border: 1.5px solid var(--border); border-radius: 100px;
+    font-size: 13px; font-weight: 400; color: var(--text); background: white;
+    cursor: pointer; transition: all 0.15s ease; -webkit-tap-highlight-color: transparent;
+  }
+  .option:hover { border-color: #111827; background: #F9FAFB; }
+  .option.selected { background: #111827; border-color: #111827; color: white; font-weight: 500; }
+  .option.selected.green  { background: var(--green); border-color: var(--green); }
+  .option.selected.amber  { background: var(--amber); border-color: var(--amber); }
+  .option.selected.red    { background: var(--red);   border-color: var(--red);   }
+  .option.selected.blue   { background: var(--blue);  border-color: var(--blue);  }
+
+  .satisfaction-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
+  .sat-option {
+    padding: 14px; border: 1.5px solid var(--border); border-radius: 12px;
+    cursor: pointer; text-align: center; transition: all 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sat-option:hover { border-color: #111827; }
+  .sat-option .sat-icon { font-size: 22px; margin-bottom: 4px; }
+  .sat-option .sat-label { font-size: 13px; font-weight: 500; }
+  .sat-option .sat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .sat-option.selected { border-width: 2px; }
+  .sat-option.s-satisfied.selected    { border-color: var(--green); background: var(--green-light); }
+  .sat-option.s-neutral.selected      { border-color: var(--amber); background: var(--amber-light); }
+  .sat-option.s-dissatisfied.selected { border-color: var(--red);   background: var(--red-light);   }
+  .sat-option.s-unknown.selected      { border-color: #6B7280;      background: #F3F4F6;            }
+
+  textarea {
+    width: 100%; margin-top: 12px; padding: 12px 14px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text);
+    background: var(--surface); resize: vertical; min-height: 90px;
+    outline: none; transition: border-color 0.15s;
+  }
+  textarea:focus { border-color: #111827; background: white; }
+  textarea::placeholder { color: #9CA3AF; }
+
+  .submit-wrap { margin-top: 24px; }
+  .submit-btn {
+    width: 100%; padding: 16px; background: #111827; color: white; border: none;
+    border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 15px;
+    font-weight: 600; cursor: pointer; transition: all 0.15s ease; letter-spacing: 0.01em;
+  }
+  .submit-btn:hover { background: #1F2937; transform: translateY(-1px); }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled { background: #9CA3AF; cursor: not-allowed; transform: none; }
+  .required-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #111827; border-radius: 2px; transition: width 0.3s ease; width: 0%; }
+
+  .success-screen { display: none; text-align: center; padding: 60px 24px; }
+  .success-icon {
+    width: 64px; height: 64px; background: var(--green-light); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; font-size: 28px;
+  }
+  .success-title { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .success-sub { font-size: 15px; color: var(--muted); line-height: 1.6; }
+
+  @media (max-width: 400px) {
+    .satisfaction-grid { grid-template-columns: 1fr 1fr; }
+    .hero-meta { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <div class="top-bar-label">Southern Region Pilot</div>
+    <div class="top-bar-title">Customer Health Dashboard</div>
+  </div>
+  <div class="risk-selector">
+    <span class="risk-selector-label">Risk:</span>
+    <button class="risk-btn" id="btn-medium" onclick="setRisk('medium')">Medium</button>
+    <button class="risk-btn active-high" id="btn-high" onclick="setRisk('high')">High</button>
+    <button class="risk-btn" id="btn-extreme" onclick="setRisk('extreme')">Extreme</button>
+  </div>
+</div>
+
+<div class="page">
+  <div id="form-content">
+
+    <div class="hero" id="hero-card">
+      <div class="hero-risk-tag" id="hero-risk-tag">High Risk</div>
+      <div class="hero-week">Week of [Date] &nbsp;·&nbsp; Case #[ID]</div>
+      <div class="hero-title">[Customer Name]</div>
+      <div class="hero-sub">District: [District Name] &nbsp;·&nbsp; [Dealer Name]</div>
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <div class="hero-meta-label">Vehicle</div>
+          <div class="hero-meta-value">[Year / Make / Model]</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-label">Most recent contact</div>
+          <div class="hero-meta-value">[Date]</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="signals">
+      <div class="signal">
+        <div class="signal-num red">4</div>
+        <div class="signal-label">CEC complaints</div>
+      </div>
+      <div class="signal">
+        <div class="signal-num amber">12</div>
+        <div class="signal-label">Down days</div>
+      </div>
+      <div class="signal">
+        <div class="signal-num red">3</div>
+        <div class="signal-label">Repair attempts</div>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-label">Complaint summary</div>
+      <div class="summary-text">[Insert 2–3 sentence summary of the complaint history and most recent interaction. Keep factual and focused on key events.]</div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+    <!-- Q1 -->
+    <div class="question-card">
+      <div class="feedback-header">
+        <div class="feedback-num">1</div>
+        <div><div class="feedback-title">Has the vehicle issue been resolved?</div></div>
+      </div>
+      <div class="options" data-q="q1">
+        <div class="option" data-color="green" onclick="selectOpt(this,'q1')">Yes — resolved</div>
+        <div class="option" data-color="amber" onclick="selectOpt(this,'q1')">In progress</div>
+        <div class="option" data-color="red"   onclick="selectOpt(this,'q1')">No</div>
+        <div class="option"                    onclick="selectOpt(this,'q1')">Unknown</div>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-card">
+      <div class="feedback-header">
+        <div class="feedback-num">2</div>
+        <div><div class="feedback-title">Was direct follow-up contact made with the customer after the repair?</div></div>
+      </div>
+      <div class="options" data-q="q2">
+        <div class="option" data-color="green" onclick="selectOpt(this,'q2')">Yes — dealer contacted</div>
+        <div class="option" data-color="green" onclick="selectOpt(this,'q2')">Yes — district contacted</div>
+        <div class="option" data-color="red"   onclick="selectOpt(this,'q2')">No</div>
+        <div class="option"                    onclick="selectOpt(this,'q2')">Unknown</div>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-card">
+      <div class="feedback-header">
+        <div class="feedback-num">3</div>
+        <div>
+          <div class="feedback-title">Was the customer satisfied with the repair outcome?</div>
+          <div class="feedback-sub">Was the technical issue fixed to their satisfaction?</div>
+        </div>
+      </div>
+      <div class="satisfaction-grid" data-q="q3">
+        <div class="sat-option s-satisfied" onclick="selectSat(this,'q3')">
+          <div class="sat-icon">✓</div>
+          <div class="sat-label">Satisfied</div>
+          <div class="sat-sub">Issue resolved</div>
+        </div>
+        <div class="sat-option s-neutral" onclick="selectSat(this,'q3')">
+          <div class="sat-icon">–</div>
+          <div class="sat-label">Neutral</div>
+          <div class="sat-sub">Mixed feelings</div>
+        </div>
+        <div class="sat-option s-dissatisfied" onclick="selectSat(this,'q3')">
+          <div class="sat-icon">✗</div>
+          <div class="sat-label">Dissatisfied</div>
+          <div class="sat-sub">Still unresolved</div>
+        </div>
+        <div class="sat-option s-unknown" onclick="selectSat(this,'q3')">
+          <div class="sat-icon">?</div>
+          <div class="sat-label">Unknown</div>
+          <div class="sat-sub">No info available</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q4 — Key question -->
+    <div class="question-card" style="border-color:#111827;border-width:2px;">
+      <div class="feedback-header">
+        <div class="feedback-num" style="background:#2563EB;">4</div>
+        <div>
+          <div class="feedback-title">Was the customer satisfied with <em>how the situation was handled</em>?</div>
+          <div class="feedback-sub">Communication, timeliness, and care shown — separate from whether the vehicle was fixed.</div>
+        </div>
+      </div>
+      <div class="satisfaction-grid" data-q="q4">
+        <div class="sat-option s-satisfied" onclick="selectSat(this,'q4')">
+          <div class="sat-icon">✓</div>
+          <div class="sat-label">Satisfied</div>
+          <div class="sat-sub">Felt well cared for</div>
+        </div>
+        <div class="sat-option s-neutral" onclick="selectSat(this,'q4')">
+          <div class="sat-icon">–</div>
+          <div class="sat-label">Neutral</div>
+          <div class="sat-sub">Some concerns</div>
+        </div>
+        <div class="sat-option s-dissatisfied" onclick="selectSat(this,'q4')">
+          <div class="sat-icon">✗</div>
+          <div class="sat-label">Dissatisfied</div>
+          <div class="sat-sub">Felt ignored or rushed</div>
+        </div>
+        <div class="sat-option s-unknown" onclick="selectSat(this,'q4')">
+          <div class="sat-icon">?</div>
+          <div class="sat-label">Unknown</div>
+          <div class="sat-sub">No info available</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question-card">
+      <div class="feedback-header">
+        <div class="feedback-num">5</div>
+        <div>
+          <div class="feedback-title">Is this customer likely to stay with the brand?</div>
+          <div class="feedback-sub">Based on your knowledge and instinct.</div>
+        </div>
+      </div>
+      <div class="options" data-q="q5">
+        <div class="option" data-color="green" onclick="selectOpt(this,'q5')">Likely to stay</div>
+        <div class="option" data-color="amber" onclick="selectOpt(this,'q5')">Unsure</div>
+        <div class="option" data-color="red"   onclick="selectOpt(this,'q5')">At risk of leaving</div>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="question-card">
+      <div class="feedback-header">
+        <div class="feedback-num">6</div>
+        <div>
+          <div class="feedback-title">Additional context <span style="font-weight:300;color:var(--muted)">(optional)</span></div>
+          <div class="feedback-sub">Root cause confirmed, goodwill actions taken, anything else relevant to this customer's health.</div>
+        </div>
+      </div>
+      <textarea id="q6-text" placeholder="e.g. Dealer provided a loaner vehicle and followed up by phone. Root cause was a faulty sensor — part was backordered 3 weeks which caused frustration..." rows="4"></textarea>
+    </div>
+
+    <div class="submit-wrap">
+      <button class="submit-btn" id="submit-btn" onclick="submitForm()" disabled>Complete feedback to submit</button>
+      <div class="required-note">Questions 1–5 required &nbsp;·&nbsp; Responses are saved automatically</div>
+    </div>
+
+  </div>
+
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">✓</div>
+    <div class="success-title">Feedback submitted</div>
+    <div class="success-sub">Thank you — your responses have been recorded for Case #[ID].<br>This helps us accurately track customer health across the district.</div>
+  </div>
+
+</div>
+
+<script>
+  const answers = { q1: null, q2: null, q3: null, q4: null, q5: null };
+  const required = ['q1','q2','q3','q4','q5'];
+
+  const riskConfig = {
+    medium:  { label: 'Medium Risk', heroBg: '#78350F' },
+    high:    { label: 'High Risk',   heroBg: '#111827' },
+    extreme: { label: 'Extreme Risk',heroBg: '#3B0314' }
+  };
+  let currentRisk = 'high';
+
+  function setRisk(level) {
+    currentRisk = level;
+    ['medium','high','extreme'].forEach(function(r) {
+      document.getElementById('btn-' + r).classList.remove('active-medium','active-high','active-extreme');
+    });
+    document.getElementById('btn-' + level).classList.add('active-' + level);
+    var cfg = riskConfig[level];
+    document.getElementById('hero-card').style.background = cfg.heroBg;
+    document.getElementById('hero-risk-tag').textContent = cfg.label;
+  }
+
+  function selectOpt(el, q) {
+    var container = document.querySelector('[data-q="' + q + '"]');
+    container.querySelectorAll('.option').forEach(function(o) {
+      o.classList.remove('selected','green','amber','red','blue');
+    });
+    el.classList.add('selected');
+    var color = el.dataset.color;
+    if (color) el.classList.add(color);
+    answers[q] = el.textContent.trim();
+    updateProgress();
+  }
+
+  function selectSat(el, q) {
+    var container = document.querySelector('[data-q="' + q + '"]');
+    container.querySelectorAll('.sat-option').forEach(function(o) { o.classList.remove('selected'); });
+    el.classList.add('selected');
+    answers[q] = el.querySelector('.sat-label').textContent.trim();
+    updateProgress();
+  }
+
+  function updateProgress() {
+    var filled = required.filter(function(q) { return answers[q] !== null; }).length;
+    var pct = (filled / required.length) * 100;
+    document.getElementById('progress').style.width = pct + '%';
+    var btn = document.getElementById('submit-btn');
+    if (filled === required.length) {
+      btn.disabled = false;
+      btn.textContent = 'Submit feedback';
+    } else {
+      btn.disabled = true;
+      btn.textContent = 'Complete feedback to submit (' + filled + '/' + required.length + ')';
+    }
+  }
+
+  function submitForm() {
+    document.getElementById('form-content').style.display = 'none';
+    document.getElementById('success-screen').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>

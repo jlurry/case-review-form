@@ -13,56 +13,51 @@
     --green: #27AE60; --green-light: #EAFAF1;
     --blue: #2563EB; --blue-light: #EFF6FF;
     --border: #E5E7EB; --surface: #F9FAFB;
-    --text: #111827; --muted: #6B7280; --card: #FFFFFF;
+    --text: #111827; --muted: #6B7280;
   }
   body { font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--text); min-height: 100vh; padding: 0; }
 
   .top-bar {
-    background: #111827; color: white; padding: 12px 20px;
+    color: white; padding: 12px 20px;
     display: flex; align-items: center; justify-content: space-between;
     position: sticky; top: 0; z-index: 100;
+    background: #111827;
   }
   .top-bar-label { font-size: 11px; font-family: 'DM Mono', monospace; letter-spacing: 0.08em; color: #9CA3AF; text-transform: uppercase; }
   .top-bar-title { font-size: 13px; font-weight: 500; color: white; }
-
-  .risk-selector { display: flex; align-items: center; gap: 5px; }
-  .risk-selector-label { font-size: 10px; color: #6B7280; font-family: 'DM Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; margin-right: 3px; }
-  .risk-btn {
-    font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
-    padding: 5px 10px; border-radius: 100px; border: 1.5px solid rgba(255,255,255,0.18);
-    background: transparent; color: rgba(255,255,255,0.4); cursor: pointer;
-    font-family: 'DM Sans', sans-serif; transition: all 0.15s ease;
-    -webkit-tap-highlight-color: transparent;
+  .top-bar-risk {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 5px 13px; border-radius: 100px; color: white;
   }
-  .risk-btn:hover { color: rgba(255,255,255,0.75); border-color: rgba(255,255,255,0.35); }
-  .risk-btn.active-medium { background: var(--amber); border-color: var(--amber); color: white; }
-  .risk-btn.active-high   { background: var(--red);   border-color: var(--red);   color: white; }
-  .risk-btn.active-extreme{ background: #7C1D1D;      border-color: #7C1D1D;      color: white; }
+  .top-bar-risk.medium { background: var(--amber); }
+  .top-bar-risk.high   { background: var(--red); }
+  .top-bar-risk.extreme{ background: #7C1D1D; }
 
   .page { max-width: 640px; margin: 0 auto; padding: 24px 16px 60px; }
 
   .hero {
-    background: #111827; color: white; padding: 28px 24px 24px;
+    color: white; padding: 28px 24px 24px;
     border-radius: 16px; margin-bottom: 20px; position: relative; overflow: hidden;
-    transition: background 0.3s ease;
   }
+  .hero.medium  { background: #78350F; }
+  .hero.high    { background: #111827; }
+  .hero.extreme { background: #3B0314; }
   .hero::before {
     content: ''; position: absolute; top: -40px; right: -40px;
     width: 180px; height: 180px; background: rgba(255,255,255,0.03); border-radius: 50%;
   }
-  .hero-week { font-size: 11px; font-family: 'DM Mono', monospace; color: #6B7280; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+  .hero-risk-tag {
+    display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.07em;
+    text-transform: uppercase; padding: 4px 12px; border-radius: 100px;
+    background: rgba(255,255,255,0.12); color: white; margin-bottom: 10px;
+  }
+  .hero-week { font-size: 11px; font-family: 'DM Mono', monospace; color: #9CA3AF; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
   .hero-title { font-size: 22px; font-weight: 600; color: white; margin-bottom: 4px; line-height: 1.3; }
   .hero-sub { font-size: 14px; color: #9CA3AF; margin-bottom: 20px; }
   .hero-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .hero-meta-item { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 10px 12px; }
   .hero-meta-label { font-size: 11px; color: #9CA3AF; margin-bottom: 2px; }
   .hero-meta-value { font-size: 14px; font-weight: 500; color: white; }
-  .hero-risk-tag {
-    display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.07em;
-    text-transform: uppercase; padding: 4px 12px; border-radius: 100px;
-    background: rgba(255,255,255,0.12); color: white; margin-bottom: 10px;
-    transition: background 0.2s;
-  }
 
   .signals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
   .signal { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 14px 10px; text-align: center; }
@@ -76,11 +71,7 @@
   .summary-text { font-size: 14px; line-height: 1.7; color: var(--text); }
 
   .feedback-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-  .feedback-num {
-    width: 28px; height: 28px; background: #111827; color: white;
-    border-radius: 8px; display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 600; flex-shrink: 0;
-  }
+  .feedback-num { width: 28px; height: 28px; background: #111827; color: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
   .feedback-title { font-size: 15px; font-weight: 500; line-height: 1.4; }
   .feedback-sub { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
 
@@ -89,7 +80,7 @@
   .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .option {
     padding: 9px 16px; border: 1.5px solid var(--border); border-radius: 100px;
-    font-size: 13px; font-weight: 400; color: var(--text); background: white;
+    font-size: 13px; color: var(--text); background: white;
     cursor: pointer; transition: all 0.15s ease; -webkit-tap-highlight-color: transparent;
   }
   .option:hover { border-color: #111827; background: #F9FAFB; }
@@ -97,14 +88,9 @@
   .option.selected.green  { background: var(--green); border-color: var(--green); }
   .option.selected.amber  { background: var(--amber); border-color: var(--amber); }
   .option.selected.red    { background: var(--red);   border-color: var(--red);   }
-  .option.selected.blue   { background: var(--blue);  border-color: var(--blue);  }
 
   .satisfaction-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
-  .sat-option {
-    padding: 14px; border: 1.5px solid var(--border); border-radius: 12px;
-    cursor: pointer; text-align: center; transition: all 0.15s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
+  .sat-option { padding: 14px; border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; text-align: center; transition: all 0.15s ease; -webkit-tap-highlight-color: transparent; }
   .sat-option:hover { border-color: #111827; }
   .sat-option .sat-icon { font-size: 22px; margin-bottom: 4px; }
   .sat-option .sat-label { font-size: 13px; font-weight: 500; }
@@ -125,28 +111,26 @@
   textarea:focus { border-color: #111827; background: white; }
   textarea::placeholder { color: #9CA3AF; }
 
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #111827; border-radius: 2px; transition: width 0.3s ease; width: 0%; }
+
   .submit-wrap { margin-top: 24px; }
   .submit-btn {
     width: 100%; padding: 16px; background: #111827; color: white; border: none;
     border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 15px;
-    font-weight: 600; cursor: pointer; transition: all 0.15s ease; letter-spacing: 0.01em;
+    font-weight: 600; cursor: pointer; transition: all 0.15s ease;
   }
   .submit-btn:hover { background: #1F2937; transform: translateY(-1px); }
   .submit-btn:active { transform: translateY(0); }
   .submit-btn:disabled { background: #9CA3AF; cursor: not-allowed; transform: none; }
   .required-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 10px; }
 
-  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
-  .progress-fill { height: 100%; background: #111827; border-radius: 2px; transition: width 0.3s ease; width: 0%; }
-
   .success-screen { display: none; text-align: center; padding: 60px 24px; }
-  .success-icon {
-    width: 64px; height: 64px; background: var(--green-light); border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 20px; font-size: 28px;
-  }
+  .success-icon { width: 64px; height: 64px; background: var(--green-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 28px; }
   .success-title { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
-  .success-sub { font-size: 15px; color: var(--muted); line-height: 1.6; }
+  .success-sub { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 28px; }
+  .success-note { font-size: 13px; color: var(--muted); background: #F3F4F6; border-radius: 10px; padding: 14px 16px; line-height: 1.6; text-align: left; }
+  .success-note strong { color: var(--text); }
 
   @media (max-width: 400px) {
     .satisfaction-grid { grid-template-columns: 1fr 1fr; }
@@ -156,17 +140,38 @@
 </head>
 <body>
 
-<div class="top-bar">
+<!-- ============================================================
+     INSTRUCTIONS FOR JASMINE — UPDATE THESE VALUES EACH WEEK
+     
+     RISK_LEVEL: change to  medium  /  high  /  extreme
+     All other bracketed fields: replace with real case details
+     YOUR_EMAIL: replace with your actual work email address
+     ============================================================ -->
+
+<script>
+  var CASE = {
+    risk:       "extreme",
+    week:       "Week of 3/16/2026",
+    caseId:     "0017517673",
+    customer:   "Keith McInerney",
+    district:   "4",
+    dealer:     "Beach Mazda 23926",
+    vehicle:    "2025 CX-70",
+    lastContact:"3/3/2026",
+    cec:        "1",
+    downDays:   "4",
+    repairs:    "3",
+    summary:    "Customer is a loyal Mazda owner, 3 previous Hot Line repairs, recent repairs involving noise with the driver door, BCM/PCM reprogramming ",
+    yourEmail:  "jlurry@mazdausa.com"
+  };
+</script>
+
+<div class="top-bar" id="top-bar">
   <div>
     <div class="top-bar-label">Southern Region Pilot</div>
     <div class="top-bar-title">Customer Health Dashboard</div>
   </div>
-  <div class="risk-selector">
-    <span class="risk-selector-label">Risk:</span>
-    <button class="risk-btn" id="btn-medium" onclick="setRisk('medium')">Medium</button>
-    <button class="risk-btn active-high" id="btn-high" onclick="setRisk('high')">High</button>
-    <button class="risk-btn" id="btn-extreme" onclick="setRisk('extreme')">Extreme</button>
-  </div>
+  <div class="top-bar-risk" id="top-risk-pill">High Risk</div>
 </div>
 
 <div class="page">
@@ -174,39 +179,39 @@
 
     <div class="hero" id="hero-card">
       <div class="hero-risk-tag" id="hero-risk-tag">High Risk</div>
-      <div class="hero-week">Week of [Date] &nbsp;·&nbsp; Case #[ID]</div>
-      <div class="hero-title">[Customer Name]</div>
-      <div class="hero-sub">District: [District Name] &nbsp;·&nbsp; [Dealer Name]</div>
+      <div class="hero-week" id="hero-week">Week of [Date] · Case #[ID]</div>
+      <div class="hero-title" id="hero-customer">[Customer Name]</div>
+      <div class="hero-sub" id="hero-sub">District: [District] · [Dealer]</div>
       <div class="hero-meta">
         <div class="hero-meta-item">
           <div class="hero-meta-label">Vehicle</div>
-          <div class="hero-meta-value">[Year / Make / Model]</div>
+          <div class="hero-meta-value" id="hero-vehicle">[Year / Make / Model]</div>
         </div>
         <div class="hero-meta-item">
           <div class="hero-meta-label">Most recent contact</div>
-          <div class="hero-meta-value">[Date]</div>
+          <div class="hero-meta-value" id="hero-contact">[Date]</div>
         </div>
       </div>
     </div>
 
     <div class="signals">
       <div class="signal">
-        <div class="signal-num red">4</div>
+        <div class="signal-num red" id="sig-cec">4</div>
         <div class="signal-label">CEC complaints</div>
       </div>
       <div class="signal">
-        <div class="signal-num amber">12</div>
+        <div class="signal-num amber" id="sig-down">12</div>
         <div class="signal-label">Down days</div>
       </div>
       <div class="signal">
-        <div class="signal-num red">3</div>
+        <div class="signal-num red" id="sig-rep">3</div>
         <div class="signal-label">Repair attempts</div>
       </div>
     </div>
 
     <div class="summary-card">
       <div class="card-label">Complaint summary</div>
-      <div class="summary-text">[Insert 2–3 sentence summary of the complaint history and most recent interaction. Keep factual and focused on key events.]</div>
+      <div class="summary-text" id="hero-summary">[Complaint summary]</div>
     </div>
 
     <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
@@ -272,7 +277,7 @@
       </div>
     </div>
 
-    <!-- Q4 — Key question -->
+    <!-- Q4 -->
     <div class="question-card" style="border-color:#111827;border-width:2px;">
       <div class="feedback-header">
         <div class="feedback-num" style="background:#2563EB;">4</div>
@@ -335,7 +340,7 @@
 
     <div class="submit-wrap">
       <button class="submit-btn" id="submit-btn" onclick="submitForm()" disabled>Complete feedback to submit</button>
-      <div class="required-note">Questions 1–5 required &nbsp;·&nbsp; Responses are saved automatically</div>
+      <div class="required-note">Questions 1–5 required · Responses sent directly to your regional specialist</div>
     </div>
 
   </div>
@@ -343,37 +348,44 @@
   <div class="success-screen" id="success-screen">
     <div class="success-icon">✓</div>
     <div class="success-title">Feedback submitted</div>
-    <div class="success-sub">Thank you — your responses have been recorded for Case #[ID].<br>This helps us accurately track customer health across the district.</div>
+    <div class="success-sub" id="success-sub">Thank you — your responses for this case have been recorded.</div>
+    <div class="success-note">
+      <strong>Your email app should have opened automatically</strong> with a pre-filled response. Please check your email drafts, confirm the details look correct, and hit send.<br><br>
+      If the email didn't open, simply reply to the original case email from Jasmine with your answers.
+    </div>
   </div>
 
 </div>
 
 <script>
-  const answers = { q1: null, q2: null, q3: null, q4: null, q5: null };
-  const required = ['q1','q2','q3','q4','q5'];
+  var answers = { q1: null, q2: null, q3: null, q4: null, q5: null };
+  var required = ['q1','q2','q3','q4','q5'];
 
-  const riskConfig = {
-    medium:  { label: 'Medium Risk', heroBg: '#78350F' },
-    high:    { label: 'High Risk',   heroBg: '#111827' },
-    extreme: { label: 'Extreme Risk',heroBg: '#3B0314' }
-  };
-  let currentRisk = 'high';
+  var riskLabels = { medium: 'Medium Risk', high: 'High Risk', extreme: 'Extreme Risk' };
 
-  function setRisk(level) {
-    currentRisk = level;
-    ['medium','high','extreme'].forEach(function(r) {
-      document.getElementById('btn-' + r).classList.remove('active-medium','active-high','active-extreme');
-    });
-    document.getElementById('btn-' + level).classList.add('active-' + level);
-    var cfg = riskConfig[level];
-    document.getElementById('hero-card').style.background = cfg.heroBg;
-    document.getElementById('hero-risk-tag').textContent = cfg.label;
+  function initForm() {
+    var r = CASE.risk;
+    var label = riskLabels[r] || 'High Risk';
+
+    document.getElementById('top-risk-pill').textContent = label;
+    document.getElementById('top-risk-pill').className = 'top-bar-risk ' + r;
+    document.getElementById('hero-card').className = 'hero ' + r;
+    document.getElementById('hero-risk-tag').textContent = label;
+    document.getElementById('hero-week').textContent = CASE.week + ' · Case #' + CASE.caseId;
+    document.getElementById('hero-customer').textContent = CASE.customer;
+    document.getElementById('hero-sub').textContent = 'District: ' + CASE.district + ' · ' + CASE.dealer;
+    document.getElementById('hero-vehicle').textContent = CASE.vehicle;
+    document.getElementById('hero-contact').textContent = CASE.lastContact;
+    document.getElementById('sig-cec').textContent = CASE.cec;
+    document.getElementById('sig-down').textContent = CASE.downDays;
+    document.getElementById('sig-rep').textContent = CASE.repairs;
+    document.getElementById('hero-summary').textContent = CASE.summary;
   }
 
   function selectOpt(el, q) {
     var container = document.querySelector('[data-q="' + q + '"]');
     container.querySelectorAll('.option').forEach(function(o) {
-      o.classList.remove('selected','green','amber','red','blue');
+      o.classList.remove('selected','green','amber','red');
     });
     el.classList.add('selected');
     var color = el.dataset.color;
@@ -392,8 +404,7 @@
 
   function updateProgress() {
     var filled = required.filter(function(q) { return answers[q] !== null; }).length;
-    var pct = (filled / required.length) * 100;
-    document.getElementById('progress').style.width = pct + '%';
+    document.getElementById('progress').style.width = (filled / required.length * 100) + '%';
     var btn = document.getElementById('submit-btn');
     if (filled === required.length) {
       btn.disabled = false;
@@ -405,10 +416,42 @@
   }
 
   function submitForm() {
+    var notes = document.getElementById('q6-text').value || 'None provided';
+    var riskLabel = riskLabels[CASE.risk] || CASE.risk;
+
+    var subject = 'Case Feedback: ' + CASE.customer + ' — ' + CASE.week;
+
+    var body =
+      'CUSTOMER HEALTH CASE FEEDBACK\r\n' +
+      '==============================\r\n' +
+      'Case ID: ' + CASE.caseId + '\r\n' +
+      'Customer: ' + CASE.customer + '\r\n' +
+      'District: ' + CASE.district + '\r\n' +
+      'Dealer: ' + CASE.dealer + '\r\n' +
+      'Vehicle: ' + CASE.vehicle + '\r\n' +
+      'Risk Level: ' + riskLabel + '\r\n' +
+      'Week: ' + CASE.week + '\r\n\r\n' +
+      'FEEDBACK RESPONSES\r\n' +
+      '----------------------------\r\n' +
+      'Q1 — Issue resolved: ' + answers.q1 + '\r\n' +
+      'Q2 — Follow-up contact made: ' + answers.q2 + '\r\n' +
+      'Q3 — Satisfied with repair outcome: ' + answers.q3 + '\r\n' +
+      'Q4 — Satisfied with how situation was handled: ' + answers.q4 + '\r\n' +
+      'Q5 — Likely to stay with brand: ' + answers.q5 + '\r\n\r\n' +
+      'Q6 — Additional context:\r\n' + notes;
+
+    var mailto = 'mailto:' + CASE.yourEmail +
+      '?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body);
+
+    window.location.href = mailto;
+
     document.getElementById('form-content').style.display = 'none';
     document.getElementById('success-screen').style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  initForm();
 </script>
 
 </body>
